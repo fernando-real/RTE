@@ -1,13 +1,13 @@
 # Script 01
-# Two‑component Gaussian mixture model for ddPCR droplet positivity 
+# Two‑component Gaussian mixture model for dPCR partition positivity
 # Purpose:  (i) Define a stringent RFU threshold using a 2‑component GMM
-#           (ii) Classify ddPCR droplets
+#           (ii) Classify dPCR partitions
 #           (iii) Compute per‑well Poisson rate ratio vs a negative control
 #           (iv) Produce plate‑level RFU plots with threshold and p‑values
 #
 # Input:    CSV file with columns at least:
 #           - Well        : 96‑well ID (e.g. "A1", "H3")
-#           - Partition   : droplet/partition index
+#           - Partition   : partition index
 #           - RFU         : fluorescence
 
 # 0. Load packages
@@ -17,23 +17,23 @@ library(ggplot2)
 library(tibble)
 library(dplyr)
 library(tidyr)
-library(rateratio.test)
 library(writexl)
-library(epitools)
 
 # load ddPCR data (edit for your system)
-exp1  <- "data/data.csv"
-exp=na.omit(exp1)
+# QIAcuity export: ";"-separated, "." as decimal mark; one file per dPCR run
+exp1 <- read.csv2("data/data.csv", dec = ".")
+exp <- na.omit(exp1[, c("Well", "Partition", "RFU")])
+dir.create("output", showWarnings = FALSE)
 
 # 1. Define Threshold
 
 # load data positive control (e.g. well G3)
-pos <- exp %>% 
+pos <- exp %>%
   filter(Well == "G3") %>%
   drop_na()
 RFU <- as.numeric(pos$RFU)
 RFU
-hist(RFU, breaks = 1000, ylim = c(0,10)) 
+hist(RFU, breaks = 1000, ylim = c(0,10))
 
 # Fit a two-component Gaussian mixture model
 gmm <- Mclust(RFU, G=2)
@@ -60,7 +60,7 @@ pos_sd <- sds[2]
 separation_factor <- abs(pos_mean - neg_mean) / sqrt((neg_sd^2 + pos_sd^2)/2)
 cat("Separation factor (k):", separation_factor, "\n")
 
-# Set a restrictive threshold: e.g., 4 SDs above negative mean
+# Set a restrictive threshold: n_sd SDs above the negative mean
 n_sd <- 10  # ADJUST! Increase for even more restrictiveness
 threshold <- neg_mean + n_sd * neg_sd
 
@@ -96,7 +96,7 @@ ggplot(data2, aes(x = Partition, y = RFU)) +
        x = "Partition",
        y = "RFU") +
   facet_grid(Row ~ Column, scales = "fixed") +
-  coord_cartesian(ylim = c(20, 150)) + 
+  coord_cartesian(ylim = c(20, 150)) +
   geom_hline(yintercept = threshold, linetype = "solid", color = "red", size = 0.5) +
   theme_bw() +
   theme(legend.position = "none")
@@ -162,7 +162,7 @@ ref_row <- well_summary %>%
 final_results <- bind_rows(ref_row, results)
 
 final_results <- final_results %>%
-  mutate(signif = ifelse(p_value < 0.05, "*", ""))
+  mutate(signif = ifelse(p_value < 0.1, "*", ""))  # P < 0.1: positive for HIV RNA
 final_results <- final_results %>%
   # Extract well row (letter) and column (number)
   mutate(
@@ -193,7 +193,7 @@ ggplot(data2, aes(x = Partition, y = RFU)) +
        x = "Partition",
        y = "RFU") +
   facet_grid(Row ~ Column, scales = "fixed") +
-  coord_cartesian(ylim = c(20, 150)) + 
+  coord_cartesian(ylim = c(20, 150)) +
   geom_hline(yintercept = threshold, linetype = "solid", color = "red", size = 0.5) +
   theme_bw() +
   theme(legend.position = "none")+
