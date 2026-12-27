@@ -162,7 +162,7 @@ ref_row <- well_summary %>%
 final_results <- bind_rows(ref_row, results)
 
 final_results <- final_results %>%
-  mutate(signif = ifelse(p_value < 0.1, "*", ""))  # P < 0.1: positive for HIV RNA
+  mutate(signif = ifelse(p_value < 0.05, "*", ""))  # P < 0.05: positive for HIV RNA
 final_results <- final_results %>%
   # Extract well row (letter) and column (number)
   mutate(
