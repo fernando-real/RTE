@@ -1,5 +1,5 @@
-## Script 4
-# Factor analysis of mixed data (FAMD)
+# Script 4
+# Factor analysis of mixed data (FAMD) (Fig. 4B)
 #
 # 1. Active variables: sex and 26 clinical and flow cytometry parameters.
 #    Immunological status (IR/InR), platelet-associated HIV RNA (negative/positive) and
@@ -114,7 +114,7 @@ for (nm in names(sheets)) { addWorksheet(wb, nm); writeData(wb, nm, sheets[[nm]]
 saveWorkbook(wb, "output/Fig4B_FAMD_results.xlsx", overwrite = TRUE)
 
 # ---------- 6. Figure ----------
-negc <- "#9E9E9E"; posc <- "#F0A170"; rtec <- "#7B3294"
+negc <- "#A6DFF7"; posc <- "#F0A170"; rtec <- "#7B3294"
 lim <- max(abs(co[, c("Dim.1", "Dim.2")])) + 0.6
 L <- lim * 0.95
 rte_line <- data.frame(x = -u[1] * L, y = -u[2] * L, xend = u[1] * L, yend = u[2] * L)
@@ -127,17 +127,17 @@ p <- ggplot(co, aes(Dim.1, Dim.2)) +
   annotate("text", x =  u[1] * L, y =  u[2] * L, label = "High RTE CD4", colour = rtec, size = 2.6, hjust = 0.2, vjust = -0.7, fontface = "bold") +
   annotate("text", x = -u[1] * L, y = -u[2] * L, label = "Low RTE CD4",  colour = rtec, size = 2.6, hjust = 0.8, vjust = 1.6,  fontface = "bold") +
   stat_conf_ellipse(aes(group = group, colour = hiv, linetype = imm), geom = "path", linewidth = 0.6, show.legend = FALSE) +
-  geom_point(aes(fill = hiv, shape = imm), size = 2.1, stroke = 0.35, colour = "black", alpha = 0.9) +
+  geom_point(aes(fill = hiv, shape = imm), size = 2.4, stroke = 0, colour = "transparent", alpha = 0.9) +
   annotate("text", x = -lim * 0.98, y = lim * 0.98, label = "IR",  fontface = "bold", size = 3.4, hjust = 0, vjust = 1) +
   annotate("text", x =  lim * 0.98, y = lim * 0.98, label = "InR", fontface = "bold", size = 3.4, hjust = 1, vjust = 1) +
   scale_fill_manual(values = c(neg = negc, pos = posc), name = NULL,
                     labels = c(neg = expression(HIV^neg~platelets), pos = expression(HIV^pos~platelets))) +
-  scale_colour_manual(values = c(neg = "grey45", pos = "#D9772F"), guide = "none") +
+  scale_colour_manual(values = c(neg = "#3DB5E6", pos = "#D9772F"), guide = "none") +
   scale_shape_manual(values = c(IR = 21, InR = 24), name = NULL,
                      labels = c(IR = "Immune responders (IR)", InR = "Non-responders (InR)")) +
   scale_linetype_manual(values = c(IR = "solid", InR = "42")) +
   guides(fill  = guide_legend(order = 2, override.aes = list(shape = 21, size = 2.6)),
-         shape = guide_legend(order = 1, override.aes = list(fill = "white", size = 2.6))) +
+         shape = guide_legend(order = 1, override.aes = list(fill = "white", colour = "black", stroke = 0.35, size = 2.6))) +
   coord_fixed(xlim = c(-lim, lim), ylim = c(-lim, lim)) +
   labs(x = sprintf("Dim1 (%.1f%%)", eig[1]), y = sprintf("Dim2 (%.1f%%)", eig[2])) +
   theme_classic(base_size = 8) +

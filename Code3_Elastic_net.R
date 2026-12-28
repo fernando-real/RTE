@@ -1,5 +1,5 @@
-# Script3
-# Elastic net logistic regression of platelet-associated HIV RNA
+# Script 3
+# Elastic net logistic regression of platelet-associated HIV RNA (Fig. 4A)
 #
 # Outcome   : platelet-associated HIV RNA (positive = 1), 58 PLWH
 # Predictors: immunological status, sex, age, clinical counts, and frequencies and
@@ -9,10 +9,12 @@
 #             2. choice of alpha by 5-fold cross-validation (same folds for each alpha)
 #             3. AUC over 100 repeats of stratified 5-fold cross-validation
 #             4. stability selection on 200 half-subsamples
-#             5. permutation P values: step 4 repeated on 200 shuffles of the outcome
+#             5. permutation P values: step 4 repeated on 200 shuffles of the outcome;
+#                per variable, and family-wise from the maximum selection frequency
+#                across variables in each permutation
+# The penalty is set at lambda.min. The analysis is exploratory.
 #
 # Input : data/RTE_data.xlsx (one row per individual)
-
 # Output: output/Fig4A_elastic_net_results.csv, output/Fig4A.pdf
 # =============================================================================
 
@@ -199,7 +201,7 @@ fig4A <- ggplot(plot_data, aes(selection_frequency, label, fill = P_perm)) +
                        name = "Permutation P") +
   scale_x_continuous(limits = c(0, NA)) +
   labs(x = "Subsampling selection frequency", y = NULL,
-       caption = sprintf("CV AUC = %.3f ± %.3f", mean(auc_values), sd(auc_values))) +
+       subtitle = sprintf("Elastic net, CV AUC = %.3f ± %.3f", mean(auc_values), sd(auc_values))) +
   theme_classic(base_size = 9) +
   theme(panel.grid.major.y = element_line(colour = "grey92"))
 ggsave("output/Fig4A.pdf", fig4A, width = 7, height = 4.5, device = cairo_pdf)
